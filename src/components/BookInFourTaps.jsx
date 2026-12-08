@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CalendarPlus, Check } from 'lucide-react';
 import { services } from '../data/content';
+import { site } from '../config/site';
 import { buildIcs, isSlotFree, nextDays, timeSlots } from '../lib/booking';
+import { CalendlyEmbed } from './CalendlyEmbed';
 import { Reveal } from './ui/Reveal';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -16,7 +18,53 @@ const stepMeta = [
   { title: 'Confirm', hint: 'One last look' },
 ];
 
-const emptyBooking = { service: '', day: '', time: '', name: '', email: '', company: '', notes: '' };
+const MAIN_CATEGORIES = [
+  {
+    id: 'web',
+    title: 'Website Development',
+    short: 'Business sites, portfolios, stores, SaaS & care',
+    hasSub: true,
+    subItems: [
+      { id: 'websites', title: 'Business Websites', short: 'Marketing sites that rank & convert · from ₹14,999' },
+      { id: 'portfolio', title: 'Portfolio Websites', short: 'Galleries & resumes for creators · from ₹9,999' },
+      { id: 'ecommerce', title: 'E-commerce & Bookings', short: 'Stores, payments & reservations · from ₹29,999' },
+      { id: 'saas', title: 'SaaS Product Development', short: 'Dashboards, auth, billing & APIs · from ₹59,999+' },
+      { id: 'care', title: 'Care, Speed & Growth', short: 'Updates, speed & local SEO · from ₹4,999/mo' },
+    ],
+  },
+  {
+    id: 'uiux',
+    title: 'UI/UX Design',
+    short: 'Product UI, design systems & brand identity · from ₹14,999',
+    hasSub: false,
+    serviceId: 'uiux',
+  },
+  {
+    id: 'seo',
+    title: 'Advanced SEO',
+    short: 'Technical SEO, AEO & GEO · Starting at ₹15,000/month',
+    hasSub: false,
+    serviceId: 'seo',
+  },
+  {
+    id: 'social',
+    title: 'Social Media Marketing',
+    short: 'Monthly strategy, content calendar, reels & community',
+    hasSub: true,
+    subItems: [
+      { id: 'social-starter', title: 'SMM — Starter', short: '1 platform · 6 posts, 2 carousels, 2 reels · ₹12k–₹15k/mo' },
+      { id: 'social-standard', title: 'SMM — Standard', short: '2 platforms · 8 posts, 4 carousels, 4 reels · ₹18k–₹25k/mo' },
+      { id: 'social-growth', title: 'SMM — Growth', short: '2–3 platforms · 6–8 reels, active engagement · ₹28k–₹40k/mo' },
+    ],
+  },
+];
+
+const ALL_SERVICE_OPTIONS = [
+  ...MAIN_CATEGORIES.flatMap((c) => (c.hasSub ? c.subItems : [{ id: c.serviceId, title: c.title, short: c.short }])),
+  ...services.filter((s) => !['websites', 'portfolio', 'ecommerce', 'saas', 'care', 'uiux', 'seo'].includes(s.id)),
+];
+
+const emptyBooking = { mainCat: '', service: '', day: '', time: '', name: '', email: '', company: '', notes: '' };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -70,11 +118,31 @@ export function BookInFourTaps({ prefillService }) {
   const advanceTimer = useRef(null);
 
   useEffect(() => {
+    const resolvePrefill = (id) => {
+      if (id === 'social') {
+        setB((s) => ({ ...s, mainCat: 'social', service: '' }));
+        setConfirmed(false);
+        setStep(0);
+        return;
+      }
+      const match = ALL_SERVICE_OPTIONS.find((o) => o.id === id);
+      if (match) {
+        const parentCat = MAIN_CATEGORIES.find(
+          (c) => c.serviceId === id || (c.subItems && c.subItems.some((sub) => sub.id === id)),
+        );
+        setB((s) => ({ ...s, mainCat: parentCat ? parentCat.id : '', service: match.id }));
+        setConfirmed(false);
+        setStep(1);
+        setMaxStep((m) => Math.max(m, 1));
+      }
+    };
+
     if (prefillService) {
-      setB((s) => ({ ...s, service: prefillService }));
-      setConfirmed(false);
-      setStep(1);
-      setMaxStep((m) => Math.max(m, 1));
+      resolvePrefill(prefillService);
+    } else if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const svc = params.get('service');
+      if (svc) resolvePrefill(svc);
     }
   }, [prefillService]);
 
@@ -151,7 +219,8 @@ export function BookInFourTaps({ prefillService }) {
     setErrors({});
   };
 
-  const service = services.find((s) => s.id === b.service);
+  const service = ALL_SERVICE_OPTIONS.find((s) => s.id === b.service);
+  const selectedMainCategory = MAIN_CATEGORIES.find((c) => c.id === b.mainCat);
   const day = days.find((d) => d.key === b.day);
   const dateLabel = day
     ? day.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -172,9 +241,10 @@ export function BookInFourTaps({ prefillService }) {
   };
 
   return (
-    <section id="book" className="bg-black px-5 py-24 text-cream lg:px-10 lg:py-32">
-      <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-5">
+    <section id="book" className="bg-black py-20 text-cream lg:py-28">
+      <div className="site-container">
+      <div className="grid items-start gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-5 lg:sticky lg:top-28">
           <Reveal>
             <p className="text-[14px] leading-[1.4] text-cream/50">(03) — Book a call</p>
           </Reveal>
@@ -249,6 +319,11 @@ export function BookInFourTaps({ prefillService }) {
         </div>
 
         <div className="min-w-0 lg:col-span-7">
+          {site.calendlyUrl ? (
+            <Reveal delay={0.1}>
+              <CalendlyEmbed baseUrl={site.calendlyUrl} selectedServiceId={b.service || prefillService} />
+            </Reveal>
+          ) : (
           <Reveal delay={0.1}>
             <div className="h-px w-full bg-cream/15">
               <motion.div
@@ -259,14 +334,14 @@ export function BookInFourTaps({ prefillService }) {
             </div>
 
             <div className="mt-8 min-w-0 overflow-hidden rounded-[14px] border border-cream/15 bg-cream text-ink">
-              <div className="flex items-center justify-between border-b border-line px-6 py-4 lg:px-8">
+              <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-6 lg:px-8">
                 <span className="font-display text-[15px] text-ash">
                   {confirmed ? 'Confirmed' : `Tap 0${step + 1} — ${stepMeta[step].title}`}
                 </span>
                 <span className="text-[14px] text-fog">{confirmed ? '4 / 4' : `${step + 1} / 4`}</span>
               </div>
 
-              <div className="relative min-h-[440px] px-6 py-6 lg:px-8 lg:py-8">
+              <div className="relative min-h-[440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
                 <AnimatePresence mode="wait">
                   {confirmed ? (
                     <motion.div
@@ -317,51 +392,127 @@ export function BookInFourTaps({ prefillService }) {
                     >
                       {step === 0 && (
                         <div>
-                          <StepHeading
-                            title="What do you need?"
-                            sub="Pick the service that fits — we'll shape the call around it."
-                          />
-                          <div className="mt-6 space-y-3">
-                            {services.map((s) => {
-                              const active = b.service === s.id;
-                              return (
-                                <button
-                                  key={s.id}
-                                  onClick={() => {
-                                    setB((p) => ({ ...p, service: s.id }));
-                                    scheduleAdvance(1);
-                                  }}
-                                  aria-pressed={active}
-                                  className={`flex w-full items-center justify-between gap-4 rounded-[14px] border px-5 py-4 text-left transition-colors duration-200 ${
-                                    active ? 'border-ink bg-ink text-cream' : 'border-line text-ink hover:border-ink'
-                                  }`}
-                                >
-                                  <span>
-                                    <span className="block font-display text-[17px] tracking-[-0.02em]">
-                                      {s.title}
-                                    </span>
-                                    <span className={`mt-0.5 block text-[13px] ${active ? 'text-cream/70' : 'text-ash'}`}>
-                                      {s.short}
-                                    </span>
-                                  </span>
-                                  <span
-                                    className={`flex shrink-0 items-center gap-3 font-display text-[14px] ${
-                                      active ? 'text-coral' : 'text-fog'
-                                    }`}
-                                  >
-                                    30 min
-                                    <span
-                                      className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
-                                        active ? 'border-coral bg-coral text-ink' : 'border-line'
+                          {!selectedMainCategory || !selectedMainCategory.hasSub ? (
+                            <>
+                              <StepHeading
+                                title="What do you need?"
+                                sub="Pick one of the 4 core categories — we'll shape the call around it."
+                              />
+                              <div className="mt-6 space-y-3">
+                                {MAIN_CATEGORIES.map((cat) => {
+                                  const active =
+                                    b.mainCat === cat.id || (!cat.hasSub && b.service === cat.serviceId);
+                                  return (
+                                    <button
+                                      key={cat.id}
+                                      type="button"
+                                      onClick={() => {
+                                        if (cat.hasSub) {
+                                          setB((p) => ({ ...p, mainCat: cat.id, service: '' }));
+                                        } else {
+                                          setB((p) => ({ ...p, mainCat: cat.id, service: cat.serviceId }));
+                                          scheduleAdvance(1);
+                                        }
+                                      }}
+                                      aria-pressed={active}
+                                      className={`flex w-full items-center justify-between gap-4 rounded-[14px] border px-4 py-4 text-left transition-colors duration-200 sm:px-5 ${
+                                        active ? 'border-ink bg-ink text-cream' : 'border-line text-ink hover:border-ink'
                                       }`}
                                     >
-                                      {active && <Check size={12} />}
-                                    </span>
-                                  </span>
+                                      <span className="min-w-0">
+                                        <span className="block font-display text-[17px] tracking-[-0.02em]">
+                                          {cat.title}
+                                        </span>
+                                        <span
+                                          className={`mt-0.5 block text-[13px] ${
+                                            active ? 'text-cream/70' : 'text-ash'
+                                          }`}
+                                        >
+                                          {cat.short}
+                                        </span>
+                                      </span>
+                                      <span
+                                        className={`flex shrink-0 items-center gap-3 font-display text-[13px] ${
+                                          active ? 'text-coral' : 'text-fog'
+                                        }`}
+                                      >
+                                        {cat.hasSub ? 'Sub-options →' : '30 min'}
+                                        <span
+                                          className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
+                                            active ? 'border-coral bg-coral text-ink' : 'border-line'
+                                          }`}
+                                        >
+                                          {active && <Check size={12} />}
+                                        </span>
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <StepHeading
+                                  title={selectedMainCategory.title}
+                                  sub="Choose the specific service or plan you want to discuss."
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setB((p) => ({ ...p, mainCat: '', service: '' }))}
+                                  className="text-[13px] font-medium text-coral underline underline-offset-4 hover:text-ink"
+                                >
+                                  ← All categories
                                 </button>
-                              );
-                            })}
-                          </div>
+                              </div>
+                              <div className="mt-6 space-y-3">
+                                {selectedMainCategory.subItems.map((sub) => {
+                                  const active = b.service === sub.id;
+                                  return (
+                                    <button
+                                      key={sub.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setB((p) => ({ ...p, service: sub.id }));
+                                        scheduleAdvance(1);
+                                      }}
+                                      aria-pressed={active}
+                                      className={`flex w-full items-center justify-between gap-4 rounded-[14px] border px-4 py-4 text-left transition-colors duration-200 sm:px-5 ${
+                                        active ? 'border-ink bg-ink text-cream' : 'border-line text-ink hover:border-ink'
+                                      }`}
+                                    >
+                                      <span className="min-w-0">
+                                        <span className="block font-display text-[17px] tracking-[-0.02em]">
+                                          {sub.title}
+                                        </span>
+                                        <span
+                                          className={`mt-0.5 block text-[13px] ${
+                                            active ? 'text-cream/70' : 'text-ash'
+                                          }`}
+                                        >
+                                          {sub.short}
+                                        </span>
+                                      </span>
+                                      <span
+                                        className={`flex shrink-0 items-center gap-3 font-display text-[14px] ${
+                                          active ? 'text-coral' : 'text-fog'
+                                        }`}
+                                      >
+                                        30 min
+                                        <span
+                                          className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
+                                            active ? 'border-coral bg-coral text-ink' : 'border-line'
+                                          }`}
+                                        >
+                                          {active && <Check size={12} />}
+                                        </span>
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </>
+                          )}
                         </div>
                       )}
 
@@ -535,7 +686,9 @@ export function BookInFourTaps({ prefillService }) {
               )}
             </div>
           </Reveal>
+          )}
         </div>
+      </div>
       </div>
     </section>
   );

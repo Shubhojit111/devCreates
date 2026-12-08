@@ -21,7 +21,7 @@ export function Button({
   type = 'button',
   disabled,
 }) {
-  const classes = `group/btn inline-flex items-center justify-center gap-2 rounded-[14px] font-display font-feature-settings-normal transition-colors duration-300 ${
+  const classes = `btn-glow-sheen group/btn inline-flex items-center justify-center gap-2 rounded-[14px] font-display font-feature-settings-normal transition-all duration-300 ${
     size === 'sm' ? 'h-11 px-5 text-[15px]' : 'h-12 px-7 text-[16px]'
   } ${variants[variant]} ${disabled ? 'pointer-events-none opacity-40' : ''} ${className}`;
   const inner = (

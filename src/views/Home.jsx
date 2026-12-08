@@ -3,12 +3,16 @@
 import { useState } from 'react';
 import { Hero } from '../components/Hero';
 import { Marquee } from '../components/Marquee';
-import { Services } from '../components/Services';
-import { Process } from '../components/Process';
+import { PatternWeFix } from '../components/PatternWeFix';
+import { WhatYouGet } from '../components/WhatYouGet';
+import { TaglineReveal } from '../components/TaglineReveal';
+import { ProjectCarouselBanner } from '../components/ProjectCarouselBanner';
 import { Work } from '../components/Work';
-import { WhyUs } from '../components/WhyUs';
+import { Process } from '../components/Process';
 import { PricingTeaser } from '../components/PricingTeaser';
+import { WhyUs } from '../components/WhyUs';
 import { BookInFourTaps } from '../components/BookInFourTaps';
+import { CareCta } from '../components/CareCta';
 import { Faq } from '../components/Faq';
 
 export function Home() {
@@ -23,12 +27,20 @@ export function Home() {
     <>
       <Hero />
       <Marquee />
-      <Services onSelect={handleServiceSelect} />
-      <Process />
+      <PatternWeFix />
+      <WhatYouGet
+        eyebrow="What you get"
+        title="Built for the three things that pay you back."
+        subtitle="Ranking, speed and enquiries. Everything else is decoration."
+      />
+      <TaglineReveal />
+      <ProjectCarouselBanner />
       <Work limit={4} />
+      <Process />
+      <PricingTeaser onSelectService={handleServiceSelect} />
       <WhyUs />
-      <PricingTeaser />
       <BookInFourTaps prefillService={prefill} />
+      <CareCta />
       <Faq />
     </>
   );

@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3000",
+    "start": "next start",
     "preview": "node scripts/static-server.mjs",
     "build:offline": "node scripts/build-standalone.mjs"
   },

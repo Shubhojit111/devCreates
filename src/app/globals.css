@@ -37,9 +37,81 @@
   font-feature-settings: 'blwf' 1, 'cv09' 1, 'cv03' 1, 'cv04' 1, 'cv11' 1;
 }
 
+/* Centralized max-width container for consistent desktop & ultrawide alignment */
+.site-container {
+  width: 100%;
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .site-container {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Left-to-right glowing sweep for buttons */
+@keyframes btn-sheen {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.btn-glow-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-glow-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-glow-sheen:hover::after,
+.btn-glow-sheen:focus-visible::after {
+  animation: btn-sheen 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Reverse marquee for dual-track carousel banners */
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-marquee-reverse {
+  animation: marquee-reverse 36s linear infinite;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none !important;
+  }
+  .btn-glow-sheen::after {
+    display: none;
+  }
 }
 
 body {

@@ -1,11 +1,14 @@
 import './globals.css';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-
-const SITE_URL = 'https://devcreates.example.com';
+import { ScrollToTop } from '../components/ScrollToTop';
+import { JsonLd } from '../components/JsonLd';
+import { MotionProvider } from '../components/MotionProvider';
+import { site } from '../config/site';
+import { organizationJsonLd } from '../lib/seo';
 
 export const metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(site.siteUrl),
   title: {
     default: 'dev.creates — Websites & SaaS Development Agency for Businesses',
     template: '%s | dev.creates',
@@ -22,24 +25,46 @@ export const metadata = {
     'local SEO websites',
     'dev.creates',
   ],
-  authors: [{ name: 'dev.creates' }],
-  robots: { index: true, follow: true },
-  alternates: { canonical: '/' },
-  icons: { icon: '/favicon.svg' },
+  authors: [{ name: site.brandName }],
+  creator: site.brandName,
+  publisher: site.brandName,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  icons: {
+    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
+    shortcut: '/favicon.svg',
+  },
   openGraph: {
     title: 'dev.creates — Websites & SaaS products that win customers',
     description:
       'Business websites from ₹14,999. Stores & bookings from ₹29,999. SaaS builds from ₹59,999. See live work + transparent pricing.',
-    url: SITE_URL,
-    siteName: 'dev.creates',
+    url: `${site.siteUrl}/`,
+    siteName: site.brandName,
+    locale: 'en_IN',
     type: 'website',
-    images: [{ url: '/hero-poster.png', width: 1200, height: 630, alt: 'dev.creates agency work' }],
+    images: [
+      {
+        url: site.defaultOgImage,
+        width: 1333,
+        height: 1102,
+        alt: 'dev.creates — Websites & SaaS development agency',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'dev.creates — Websites & SaaS for businesses',
     description: 'SEO-ready websites, stores, bookings & SaaS products. Live work, fixed pricing, 2–8 week launches.',
-    images: ['/hero-poster.png'],
+    images: [site.defaultOgImage],
   },
 };
 
@@ -49,40 +74,19 @@ export const viewport = {
   themeColor: '#151513',
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      name: 'dev.creates',
-      url: SITE_URL,
-      description: 'Agency building business websites, e-commerce, booking systems and SaaS products.',
-      areaServed: 'IN',
-      makesOffer: [
-        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Portfolio Websites' }, priceSpecification: { '@type': 'PriceSpecification', price: '9999', priceCurrency: 'INR' } },
-        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Business Websites' }, priceSpecification: { '@type': 'PriceSpecification', price: '14999', priceCurrency: 'INR' } },
-        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'E-commerce & Bookings' }, priceSpecification: { '@type': 'PriceSpecification', price: '29999', priceCurrency: 'INR' } },
-        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'SaaS Product Development' }, priceSpecification: { '@type': 'PriceSpecification', price: '59999', priceCurrency: 'INR' } },
-      ],
-    },
-    {
-      '@type': 'WebSite',
-      name: 'dev.creates',
-      url: SITE_URL,
-    },
-  ],
-};
-
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <div className="min-h-screen bg-cream font-sans text-ink antialiased">
-          <Navbar />
-          <main>{children}</main>
-          <Footer />
-        </div>
+        <JsonLd data={organizationJsonLd()} />
+        <MotionProvider>
+          <div className="min-h-screen bg-cream font-sans text-ink antialiased">
+            <Navbar />
+            <main id="main-content">{children}</main>
+            <Footer />
+            {/* <ScrollToTop /> */}
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );

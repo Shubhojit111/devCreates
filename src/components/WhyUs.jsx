@@ -35,7 +35,8 @@ const stats = [
 
 export function WhyUs() {
   return (
-    <section id="why" className="border-t border-line bg-cream px-5 py-24 lg:px-10 lg:py-32">
+    <section id="why" className="border-t border-line bg-cream py-24 lg:py-32">
+      <div className="site-container">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <Reveal className="lg:col-span-8">
           <p className="text-[13px] uppercase tracking-[0.14em] text-ash">Why dev.creates</p>
@@ -74,6 +75,7 @@ export function WhyUs() {
           ))}
         </dl>
       </Reveal>
+      </div>
     </section>
   );
 }

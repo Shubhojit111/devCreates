@@ -32,13 +32,14 @@ const steps = [
 
 export function Process() {
   return (
-    <section id="process" className="border-t border-line bg-cream px-5 py-24 lg:px-10 lg:py-32">
+    <section id="process" className="border-t border-line bg-cream py-24 lg:py-32">
+      <div className="site-container">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <Reveal className="lg:col-span-8">
-          <p className="text-[13px] uppercase tracking-[0.14em] text-ash">How it works</p>
+          <p className="text-[13px] uppercase tracking-[0.14em] text-ash">How we take you live</p>
           <h2 className="mt-4 font-display uppercase leading-[0.85] tracking-[-0.04em] text-ink">
-            <span className="block text-[clamp(2.4rem,5vw,4rem)]">First call</span>
-            <span className="block text-[clamp(2.4rem,5vw,4rem)] text-coral">to launch.</span>
+            <span className="block text-[clamp(2.4rem,5vw,4rem)]">From first call</span>
+            <span className="block text-[clamp(2.4rem,5vw,4rem)] text-coral">to live launch.</span>
           </h2>
         </Reveal>
         <Reveal delay={0.08} className="lg:col-span-4">
@@ -66,6 +67,7 @@ export function Process() {
       <Reveal className="mt-10 text-center">
         <Button href="#book" variant="dark">Start with step 01 — it's free</Button>
       </Reveal>
+      </div>
     </section>
   );
 }

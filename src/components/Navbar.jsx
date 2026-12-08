@@ -1,13 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { navLinks } from '../data/content';
 import { Button } from './ui/Button';
 
 export function Navbar() {
+  const pathname = usePathname() || '/';
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const isActive = (href) => {
+    if (href === '/') return pathname === '/' || pathname === '';
+    return pathname.startsWith(href.replace(/\/$/, ''));
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -25,36 +32,55 @@ export function Navbar() {
 
   const close = () => setOpen(false);
 
-  const dark = scrolled || open;
+  const lightHero = pathname.startsWith('/work');
+  const dark = scrolled || open || lightHero;
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
+        className={`fixed px-6 md:px-16 inset-x-0 top-0 z-50 transition-colors duration-500 ${
           scrolled && !open ? 'bg-cream/90 backdrop-blur-md' : 'bg-transparent'
         }`}
       >
-        <div className="flex h-20 items-center justify-between px-5 lg:px-10">
+        <div className="px-0 flex h-20 items-center justify-between ">
           <a href="/" className="flex items-center" onClick={close} aria-label="Dev Creates — home">
             <img
               src={dark ? '/brand/logo-dark.svg' : '/brand/logo.svg'}
               alt="Dev Creates"
+              width={140}
+              height={38}
               className="h-[30px] w-auto lg:h-[38px]"
             />
           </a>
 
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
-            {navLinks.map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                className={`font-display text-[16px] transition-colors duration-300 ${
-                  dark ? 'text-ink hover:text-coral' : 'text-cream/90 hover:text-cream'
-                }`}
-              >
-                {l.label}
-              </a>
-            ))}
+          <nav className="hidden items-center gap-7 lg:flex " aria-label="Primary">
+            {navLinks.map((l) => {
+              const active = isActive(l.href);
+              return (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative py-1.5 font-display text-[16px] transition-colors duration-300 ${
+                    active
+                      ? dark
+                        ? 'text-ink'
+                        : 'text-cream'
+                      : dark
+                        ? 'text-ink/75 hover:text-coral'
+                        : 'text-cream/80 hover:text-cream'
+                  }`}
+                >
+                  {l.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-coral"
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="hidden lg:block">

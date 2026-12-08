@@ -13,7 +13,8 @@ export function Faq() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section id="faq" className="bg-cream px-5 py-24 lg:px-10 lg:py-32">
+    <section id="faq" className="bg-cream py-24 lg:py-32">
+      <div className="site-container">
       <div className="grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Reveal>
@@ -71,6 +72,7 @@ export function Faq() {
             </div>
           </Reveal>
         </div>
+      </div>
       </div>
     </section>
   );

@@ -10,7 +10,8 @@ export function Services({ onSelect }) {
     else document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' });
   };
   return (
-    <section id="services" className="bg-cream px-5 pt-20 lg:px-10 lg:pt-28">
+    <section id="services" className="bg-cream pt-20 lg:pt-28">
+      <div className="site-container">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
         <Reveal className="lg:col-span-8">
           <p className="text-[13px] uppercase tracking-[0.14em] text-ash">What we do for businesses</p>
@@ -74,6 +75,7 @@ export function Services({ onSelect }) {
           </a>
         </p>
       </Reveal>
+      </div>
     </section>
   );
 }
